@@ -18,3 +18,23 @@ output "depot_dev_usw2_bucket" {
   description = "S3 bucket name for Depot development storage in us-west-2."
   value       = aws_s3_bucket.depot_dev_usw2.id
 }
+
+output "mapache_staging_clickhouse_ip" {
+  description = "Elastic IP of the Mapache staging ClickHouse (HTTPS 8443, native TLS 9440)."
+  value       = module.mapache_staging_clickhouse.public_ip
+}
+
+output "mapache_staging_clickhouse_instance_id" {
+  description = "Instance ID of the Mapache staging ClickHouse, for Session Manager."
+  value       = module.mapache_staging_clickhouse.instance_id
+}
+
+output "mapache_staging_clickhouse_admin_password_parameter" {
+  description = "SSM parameter holding the staging ClickHouse admin password. An admin copies it into Vault."
+  value       = module.mapache_staging_clickhouse.admin_password_parameter
+}
+
+output "mapache_staging_clickhouse_ca_pem" {
+  description = "CA certificate clients trust to verify the staging ClickHouse. Public."
+  value       = module.mapache_staging_clickhouse.ca_certificate_pem
+}

@@ -182,6 +182,16 @@ resource "aws_vpc_security_group_ingress_rule" "cidr" {
   description       = "ClickHouse TLS :${each.value.port}"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "public" {
+  for_each          = var.allow_public_access ? toset([for p in local.tls_ports : tostring(p)]) : toset([])
+  security_group_id = aws_security_group.this.id
+  ip_protocol       = "tcp"
+  from_port         = tonumber(each.value)
+  to_port           = tonumber(each.value)
+  cidr_ipv4         = "0.0.0.0/0"
+  description       = "ClickHouse TLS :${each.value} from anywhere"
+}
+
 resource "aws_vpc_security_group_ingress_rule" "sg" {
   for_each = {
     for pair in setproduct(var.allowed_security_group_ids, local.tls_ports) :

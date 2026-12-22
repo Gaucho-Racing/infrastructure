@@ -58,14 +58,20 @@ variable "admin_user" {
 }
 
 variable "allowed_cidr_blocks" {
-  description = "CIDR blocks allowed to reach the TLS ports (8443 HTTPS, 9440 native). Never the whole internet."
+  description = "CIDR blocks allowed to reach the TLS ports (8443 HTTPS, 9440 native). Use allow_public_access to open them to everyone."
   type        = list(string)
   default     = []
 
   validation {
     condition     = alltrue([for c in var.allowed_cidr_blocks : can(cidrhost(c, 0)) && !contains(["0.0.0.0/0", "::/0"], c)])
-    error_message = "allowed_cidr_blocks must be valid CIDRs and may not include 0.0.0.0/0 or ::/0."
+    error_message = "allowed_cidr_blocks must be valid CIDRs; set allow_public_access instead of listing 0.0.0.0/0 or ::/0."
   }
+}
+
+variable "allow_public_access" {
+  description = "Open the TLS ports to the whole internet, leaving TLS and the password as the only gate. For clients without a stable IP."
+  type        = bool
+  default     = false
 }
 
 variable "allowed_security_group_ids" {
