@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin
+  namespace: mapache-staging
+spec:
+  selector:
+    app: admin
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: admin
+  template:
+    metadata:
+      labels:
+        app: admin
+    spec:
+      containers:
+        - name: admin
+          image: ghcr.io/gaucho-racing/mapache/admin
+          ports:
+            - name: http
+              containerPort: 8081
+          env:
+            - name: ENV
+              value: "PROD"
+            - name: AUTH_ISSUER
+              value: "https://mapache-staging.racing"
+            - name: PORT
+              value: "8081"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: DATABASE_URL
+            - name: CLICKHOUSE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: CLICKHOUSE_URL
+            - name: VALKEY_URL
+              value: "redis://valkey:6379/0"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth:8080"
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

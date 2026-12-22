@@ -40,6 +40,7 @@ spec:
 
         domainFilters:
           - gauchoracing.com
+          - mapache-staging.racing
 
         # sync = create + update + delete based on cluster state. Same
         # policy as the EKS instance so behavior stays consistent while

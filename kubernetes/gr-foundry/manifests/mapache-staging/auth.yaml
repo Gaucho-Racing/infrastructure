@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  namespace: mapache-staging
+spec:
+  selector:
+    app: auth
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      containers:
+        - name: auth
+          image: ghcr.io/gaucho-racing/mapache/auth
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ENV
+              value: "PROD"
+            - name: AUTH_ISSUER
+              value: "https://mapache-staging.racing"
+            - name: PORT
+              value: "8080"
+            - name: AUTH_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: AUTH_SIGNING_KEY
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: DATABASE_URL
+          readinessProbe:
+            httpGet:
+              path: /auth/ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
