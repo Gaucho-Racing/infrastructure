@@ -3,6 +3,13 @@ set -euo pipefail
 
 NOTIFY_URL="${NOTIFY_URL:-https://notify.gauchoracing.com/api}"
 SENTINEL_URL="${SENTINEL_URL:-https://sso.gauchoracing.com/api}"
+AUTO_APPROVE_CONFIG=.github/auto-approve.json
+
+if jq -e --arg ref "$HEAD_REF" --arg author "$PR_AUTHOR" \
+  '.author == $author and any(.services[]; .branch == $ref)' "$AUTO_APPROVE_CONFIG" >/dev/null; then
+  echo "Not announcing: $HEAD_REF is an automated deploy in $AUTO_APPROVE_CONFIG."
+  exit 0
+fi
 
 discord_id=$(
   curl -fsS --max-time 10 "${SENTINEL_URL%/}/core/entity/external/GITHUB/${REVIEWER_ID}" \
