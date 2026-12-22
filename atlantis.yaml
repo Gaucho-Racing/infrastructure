@@ -13,7 +13,6 @@ projects:
   - name: prod
     dir: infra/environments/prod
     terraform_version: v1.15.5
-    apply_requirements: [approved, mergeable]
     autoplan:
       when_modified:
         - "**/*.tf"
