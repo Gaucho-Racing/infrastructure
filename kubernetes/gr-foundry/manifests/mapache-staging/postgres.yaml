@@ -113,6 +113,12 @@ spec:
   ingress:
     - from:
         - podSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: workbench
+          podSelector:
+            matchLabels:
+              app: workbench
       ports:
         - protocol: TCP
           port: 5432
