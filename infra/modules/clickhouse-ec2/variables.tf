@@ -1,61 +1,87 @@
 variable "name" {
-  description = "Friendly name for the ClickHouse instance. Used in resource Name tags + SG name."
+  description = "Name for the instance and everything it owns: tags, the security group, IAM role and SSM parameter path."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{1,40}$", var.name))
+    error_message = "name must be lowercase letters, digits and dashes, starting with a letter."
+  }
 }
 
 variable "vpc_id" {
-  description = "VPC the EC2 lives in. Should be the same VPC as EKS so pods reach it via private IP."
+  description = "VPC the instance lives in."
   type        = string
 }
 
 variable "subnet_id" {
-  description = "Subnet to launch into. Pick a public subnet if associate_public_ip = true."
+  description = "Public subnet to launch into. The instance is reached through its Elastic IP."
   type        = string
 }
 
 variable "availability_zone" {
-  description = "AZ for the instance + EBS data volume. Must match the AZ of the chosen subnet — EBS is AZ-scoped."
+  description = "AZ of subnet_id. The data volume is created here, and EBS volumes cannot move between AZs."
   type        = string
 }
 
 variable "instance_type" {
-  description = "EC2 instance type. ClickHouse benefits significantly from RAM (mark cache, query memory) and dedicated CPU. r8g.xlarge (Graviton4, 4 vCPU, 32 GiB) is the prod default; r-series RAM-optimized, dedicated cores (no t-series credit accounting). Drop to t4g.xlarge if cost matters more than steady-state perf."
+  description = "Graviton (arm64) instance type. ClickHouse wants RAM more than CPU; t4g.medium (2 vCPU, 4 GiB) suits staging, use an r8g for sustained production load."
   type        = string
-  default     = "r8g.xlarge"
+  default     = "t4g.medium"
+
+  validation {
+    condition     = can(regex("^[a-z][0-9]+g[a-z]*\\.", var.instance_type))
+    error_message = "instance_type must be a Graviton (arm64) type; the AMI is arm64."
+  }
 }
 
 variable "data_volume_size_gb" {
-  description = "Size of the EBS data volume in GB. ClickHouse compresses CAN telemetry ~10:1 vs row stores, so 200 GB lasts a long time. Resize via TF when needed; gp3 supports online grow."
+  description = "Size of the gp3 data volume. It can be grown in place."
   type        = number
-  default     = 200
+  default     = 50
 }
 
 variable "clickhouse_version" {
-  description = "Pinned clickhouse/clickhouse-server image tag. Defaults to the Alpine variant — smaller image, musl libc; the regular Ubuntu-based tag drops the `-alpine` suffix. Bump deliberately; major versions occasionally change defaults around merge tree storage."
+  description = "Exact clickhouse/clickhouse-server image tag. Pin a full version so a replaced instance runs the same build; changing it replaces the instance."
   type        = string
-  default     = "26.3-alpine"
+  default     = "26.8.72.6-alpine"
 }
 
 variable "admin_user" {
-  description = "Admin user created in users.d on first boot. Has access_management = 1 so it can grant further users from SQL."
+  description = "Admin user with access_management, used to create every other user and grant from SQL."
   type        = string
   default     = "admin"
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9_]*$", var.admin_user)) && var.admin_user != "default"
+    error_message = "admin_user must be a lowercase identifier other than \"default\"."
+  }
+}
+
+variable "allowed_cidr_blocks" {
+  description = "CIDR blocks allowed to reach the TLS ports (8443 HTTPS, 9440 native). Use allow_public_access to open them to everyone."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for c in var.allowed_cidr_blocks : can(cidrhost(c, 0)) && !contains(["0.0.0.0/0", "::/0"], c)])
+    error_message = "allowed_cidr_blocks must be valid CIDRs; set allow_public_access instead of listing 0.0.0.0/0 or ::/0."
+  }
+}
+
+variable "allow_public_access" {
+  description = "Open the TLS ports to the whole internet, leaving TLS and the password as the only gate. For clients without a stable IP."
+  type        = bool
+  default     = false
 }
 
 variable "allowed_security_group_ids" {
-  description = "Security group IDs allowed to connect on 8123 + 9000. Typically the EKS node SG."
+  description = "Security groups allowed to reach the TLS ports from inside the VPC."
   type        = list(string)
   default     = []
 }
 
-variable "admin_cidr_blocks" {
-  description = "CIDR blocks allowed to connect to 8123 + 9000 directly. Use specific IPs (your laptop, office) for least exposure, or \"0.0.0.0/0\" to leave the admin password as the only gate."
+variable "tls_dns_names" {
+  description = "DNS names clients use to connect. They go in the server certificate next to the Elastic IP."
   type        = list(string)
   default     = []
-}
-
-variable "associate_public_ip" {
-  description = "If true, the instance gets a public IP via an EIP. Required when allowing inbound connections from outside the VPC."
-  type        = bool
-  default     = false
 }
