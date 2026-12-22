@@ -56,6 +56,8 @@ spec:
               value: gaucho-racing-atlantis
             - name: ATLANTIS_AUTOMERGE_METHOD
               value: squash
+            - name: ATLANTIS_EMOJI_REACTION
+              value: eyes
             - name: ATLANTIS_WRITE_GIT_CREDS
               value: "true"
             - name: ATLANTIS_WEB_BASIC_AUTH
