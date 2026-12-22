@@ -9,6 +9,7 @@ projects:
         - "**/*.tf"
         - ".terraform.lock.hcl"
         - "../../modules/**/*.tf"
+        - "../../modules/**/*.tftpl"
 
   - name: prod
     dir: infra/environments/prod
@@ -18,3 +19,4 @@ projects:
         - "**/*.tf"
         - ".terraform.lock.hcl"
         - "../../modules/**/*.tf"
+        - "../../modules/**/*.tftpl"
