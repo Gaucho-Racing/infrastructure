@@ -1,0 +1,44 @@
+name: auto-approve
+run-name: Auto-approve ${{ github.event.pull_request.title }}
+
+# pull_request_target runs the workflow and .github/auto-approve.json from
+# main, so a PR cannot widen its own allowlist. The PR's code is never
+# checked out; its changes are read through the API and pinned to the head
+# commit that was verified.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
+
+concurrency:
+  group: auto-approve-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  approve:
+    if: >-
+      startsWith(github.event.pull_request.head.ref, 'bot/bump-') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Approve and enable auto-merge
+        run: .github/scripts/auto-approve.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
