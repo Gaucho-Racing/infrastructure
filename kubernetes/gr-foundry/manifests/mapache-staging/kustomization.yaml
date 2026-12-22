@@ -5,7 +5,9 @@ resources:
   - namespace.yaml
   - vaultsecretsync.yaml
   - postgres.yaml
+  - certificate.yaml
   - emqx.yaml
+  - frpc.yaml
   - valkey.yaml
   - auth.yaml
   - core.yaml
@@ -33,6 +35,8 @@ images:
     newTag: 6.3.3
   - name: valkey/valkey
     newTag: 9.1.0
+  - name: ghcr.io/fatedier/frpc
+    newTag: v0.72.1
   - name: bk1031/kerbecs
     newTag: 3.2.0
   - name: ghcr.io/gaucho-racing/mapache/auth

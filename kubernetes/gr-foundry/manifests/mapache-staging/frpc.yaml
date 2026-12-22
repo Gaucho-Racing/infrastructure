@@ -1,0 +1,86 @@
+# Dials out to the frps relay in AWS (infra/modules/tcp-relay) and carries
+# public MQTT over TLS on 8883 back to EMQX. TLS terminates at EMQX.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frpc-config
+  namespace: mapache-staging
+data:
+  frpc.toml: |
+    serverAddr = "mqtt.mapache-staging.racing"
+    serverPort = 7000
+    loginFailExit = false
+    auth.method = "token"
+    auth.token = "{{ .Envs.FRP_TOKEN }}"
+    transport.tls.enable = true
+
+    [[proxies]]
+    name = "mqtts"
+    type = "tcp"
+    localIP = "emqx.mapache-staging.svc.cluster.local"
+    localPort = 8883
+    remotePort = 8883
+    transport.proxyProtocolVersion = "v2"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frpc
+  namespace: mapache-staging
+spec:
+  # Two clients would fight over the same remotePort on frps.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: frpc
+  template:
+    metadata:
+      labels:
+        app: frpc
+    spec:
+      containers:
+        - name: frpc
+          image: ghcr.io/fatedier/frpc
+          args: ["-c", "/etc/frp/frpc.toml"]
+          env:
+            - name: FRP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: frp-secrets
+                  key: FRP_TOKEN
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          volumeMounts:
+            - name: frpc-config
+              mountPath: /etc/frp
+              readOnly: true
+      volumes:
+        - name: frpc-config
+          configMap:
+            name: frpc-config
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frpc
+  namespace: mapache-staging
+spec:
+  podSelector:
+    matchLabels:
+      app: frpc
+  policyTypes:
+    - Ingress

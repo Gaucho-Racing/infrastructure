@@ -13,6 +13,9 @@ spec:
     - name: mqtt-internal
       port: 1884
       targetPort: mqtt-internal
+    - name: mqtts
+      port: 8883
+      targetPort: mqtts
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -41,6 +44,8 @@ spec:
               containerPort: 1883
             - name: mqtt-internal
               containerPort: 1884
+            - name: mqtts
+              containerPort: 8883
             - name: dashboard
               containerPort: 18083
           env:
@@ -91,10 +96,19 @@ spec:
               readOnly: true
             - name: data
               mountPath: /opt/emqx/data
+            # Not a subPath, so renewed certificates reach the pod; EMQX
+            # reloads them from disk.
+            - name: mqtt-tls
+              mountPath: /opt/emqx/etc/certs/mqtt
+              readOnly: true
       volumes:
         - name: config
           configMap:
             name: emqx-config
+        - name: mqtt-tls
+          secret:
+            secretName: mqtt-tls
+            defaultMode: 0440
   volumeClaimTemplates:
     - metadata:
         name: data
@@ -124,3 +138,10 @@ spec:
           port: 1883
         - protocol: TCP
           port: 1884
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frpc
+      ports:
+        - protocol: TCP
+          port: 8883

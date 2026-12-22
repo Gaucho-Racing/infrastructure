@@ -75,3 +75,32 @@ module "mapache_staging_clickhouse" {
 
   depends_on = [aws_route_table_association.mapache_staging_public]
 }
+
+# Public MQTT. EMQX runs on gr-foundry, so devices reach it through an frp
+# relay here; EMQX terminates TLS with a Let's Encrypt certificate.
+module "mapache_staging_mqtt_relay" {
+  source = "../../modules/tcp-relay"
+
+  name      = "mapache-staging-mqtt-relay"
+  vpc_id    = aws_vpc.mapache_staging.id
+  subnet_id = aws_subnet.mapache_staging_public.id
+  ports     = [8883]
+
+  depends_on = [aws_route_table_association.mapache_staging_public]
+}
+
+data "cloudflare_zone" "mapache_staging" {
+  filter = {
+    name = "mapache-staging.racing"
+  }
+}
+
+resource "cloudflare_dns_record" "mapache_staging_mqtt" {
+  zone_id = data.cloudflare_zone.mapache_staging.zone_id
+  name    = "mqtt.mapache-staging.racing"
+  type    = "A"
+  content = module.mapache_staging_mqtt_relay.public_ip
+  ttl     = 300
+  proxied = false
+  comment = "frp relay for Mapache staging MQTT (terraform: infra/environments/dev)"
+}
