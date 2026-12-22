@@ -60,10 +60,12 @@ gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/reviews" \
   -f body="$body"
 
 # Atlantis posts its checks after the PR opens, so wait until every requirement is met.
+# UNSTABLE counts as ready: it only means non-required checks are not green, and this job's own
+# check is one of them. Branch protection still rejects the merge if a required check is missing.
 for _ in $(seq 1 "${MERGE_WAIT_ATTEMPTS:-60}"); do
   state="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json mergeStateStatus --jq '.mergeStateStatus')"
   case "$state" in
-    CLEAN)
+    CLEAN | UNSTABLE)
       gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
       exit 0
       ;;
