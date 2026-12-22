@@ -5,7 +5,16 @@ resources:
   - namespace.yaml
   - vaultsecretsync.yaml
   - postgres.yaml
+  - emqx.yaml
+
+configMapGenerator:
+  - name: emqx-config
+    namespace: mapache-staging
+    files:
+      - emqx.conf
 
 images:
   - name: postgres
     newTag: 18.6-bookworm
+  - name: emqx/emqx
+    newTag: 6.3.3
