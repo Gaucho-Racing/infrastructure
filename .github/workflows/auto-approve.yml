@@ -18,11 +18,9 @@ permissions: {}
 
 jobs:
   approve:
-    if: >-
-      startsWith(github.event.pull_request.head.ref, 'bot/bump-') &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !github.event.pull_request.draft
+    if: startsWith(github.event.pull_request.head.ref, 'bot/bump-') && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write
@@ -32,7 +30,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Approve and enable auto-merge
+      - name: Approve and merge
         run: .github/scripts/auto-approve.sh
         env:
           GH_TOKEN: ${{ github.token }}

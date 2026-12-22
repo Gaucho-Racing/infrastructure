@@ -47,16 +47,34 @@ while IFS= read -r tag; do
   [[ "$tag" =~ $tag_pattern ]] || skip "tag '$tag' does not match $tag_pattern"
 done <<<"$head_tags"
 
-gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash --match-head-commit "$HEAD_SHA"
-
-body="Auto-approved and set to auto-merge: this PR matches the \`$HEAD_REF\` rule in \`$CONFIG\`.
+body="Auto-approved: this PR matches the \`$HEAD_REF\` rule in \`$CONFIG\`.
 
 - Only \`$path\` changed, and only the tags of the allowed images.
 - Every new tag matches \`$tag_pattern\`.
 
-Merges once required checks pass. Any new push re-runs these checks."
+Merging once required checks pass. Any new push re-runs these checks."
 
 gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/reviews" \
   -f commit_id="$HEAD_SHA" \
   -f event=APPROVE \
   -f body="$body"
+
+# Atlantis posts its checks after the PR opens, so wait until every requirement is met.
+for _ in $(seq 1 "${MERGE_WAIT_ATTEMPTS:-60}"); do
+  state="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json mergeStateStatus --jq '.mergeStateStatus')"
+  case "$state" in
+    CLEAN)
+      gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+      exit 0
+      ;;
+    BEHIND | DIRTY)
+      echo "::error::PR is $state; it must be rebuilt on the latest main before it can merge."
+      exit 1
+      ;;
+  esac
+  echo "Merge state is $state; waiting for required checks."
+  sleep "${MERGE_WAIT_SECONDS:-15}"
+done
+
+echo "::error::Timed out waiting for required checks; last merge state was $state."
+exit 1
