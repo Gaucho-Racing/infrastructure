@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euxo pipefail
+
+archive="frp_${frp_version}_linux_arm64"
+curl -fsSL -o "/tmp/$archive.tar.gz" \
+  "https://github.com/fatedier/frp/releases/download/v${frp_version}/$archive.tar.gz"
+echo "${frp_sha256}  /tmp/$archive.tar.gz" | sha256sum -c -
+tar -xzf "/tmp/$archive.tar.gz" -C /tmp
+install -m 0755 "/tmp/$archive/frps" /usr/local/bin/frps
+
+cat >/usr/local/sbin/frps-prepare <<'SCRIPT'
+#!/usr/bin/env bash
+set -euo pipefail
+token=$(aws ssm get-parameter --region ${region} --with-decryption \
+  --name "${token_param}" --query Parameter.Value --output text)
+umask 077
+install -d -m 0700 /run/frps
+cat >/run/frps/frps.toml <<TOML
+bindPort = ${frp_bind_port}
+auth.method = "token"
+auth.token = "$token"
+transport.tls.force = true
+allowPorts = [${join(", ", [for p in ports : "{ single = ${p} }"])}]
+TOML
+SCRIPT
+chmod 0700 /usr/local/sbin/frps-prepare
+
+# A separate unit, because credentials are loaded before ExecStartPre runs.
+cat >/etc/systemd/system/frps-prepare.service <<'UNIT'
+[Unit]
+Description=Render frps config from SSM
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/frps-prepare
+Restart=on-failure
+RestartSec=10
+UNIT
+
+cat >/etc/systemd/system/frps.service <<'UNIT'
+[Unit]
+Description=frp server
+Requires=frps-prepare.service
+After=frps-prepare.service
+
+[Service]
+# DynamicUser cannot read the root-owned config, so hand it over as a
+# systemd credential instead.
+DynamicUser=yes
+LoadCredential=frps.toml:/run/frps/frps.toml
+ExecStart=/usr/local/bin/frps -c $${CREDENTIALS_DIRECTORY}/frps.toml
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now frps

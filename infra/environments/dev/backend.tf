@@ -17,6 +17,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
   }
 }
 
@@ -35,3 +39,6 @@ provider "aws" {
     }
   }
 }
+
+# Authenticates with CLOUDFLARE_API_TOKEN, which Atlantis gets from Vault.
+provider "cloudflare" {}

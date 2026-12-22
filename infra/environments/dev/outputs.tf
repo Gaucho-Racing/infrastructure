@@ -38,3 +38,18 @@ output "mapache_staging_clickhouse_ca_pem" {
   description = "CA certificate clients trust to verify the staging ClickHouse. Public."
   value       = module.mapache_staging_clickhouse.ca_certificate_pem
 }
+
+output "mapache_staging_mqtt_relay_ip" {
+  description = "Elastic IP of the Mapache staging MQTT relay (MQTT over TLS on 8883)."
+  value       = module.mapache_staging_mqtt_relay.public_ip
+}
+
+output "mapache_staging_mqtt_relay_instance_id" {
+  description = "Instance ID of the Mapache staging MQTT relay, for Session Manager."
+  value       = module.mapache_staging_mqtt_relay.instance_id
+}
+
+output "mapache_staging_mqtt_relay_frp_token_parameter" {
+  description = "SSM parameter holding the relay's frp token. An admin copies it into Vault as mapache-staging.frp_token."
+  value       = module.mapache_staging_mqtt_relay.frp_token_parameter
+}
