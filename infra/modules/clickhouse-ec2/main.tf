@@ -1,7 +1,7 @@
 # Single-node ClickHouse on EC2, reached over TLS through an Elastic IP.
-# Data lives on its own EBS volume that survives instance replacement and is
-# snapshotted daily. Secrets (admin password, TLS key) live in SSM Parameter
-# Store and are fetched on every boot, so they never appear in user data.
+# Data lives on its own EBS volume that survives instance replacement.
+# Secrets (admin password, TLS key) live in SSM Parameter Store and are
+# fetched on every boot, so they never appear in user data.
 
 terraform {
   required_providers {
@@ -39,10 +39,9 @@ data "aws_ami" "al2023_arm64" {
 }
 
 locals {
-  tls_ports       = [8443, 9440]
-  ssm_path        = "/clickhouse/${var.name}"
-  ssm_path_arn    = "arn:${data.aws_partition.current.partition}:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_path}"
-  data_volume_tag = { ClickHouseSnapshot = var.name }
+  tls_ports    = [8443, 9440]
+  ssm_path     = "/clickhouse/${var.name}"
+  ssm_path_arn = "arn:${data.aws_partition.current.partition}:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_path}"
 }
 
 resource "random_password" "admin" {
@@ -211,9 +210,9 @@ resource "aws_ebs_volume" "data" {
   type              = "gp3"
   encrypted         = true
 
-  tags = merge(local.data_volume_tag, {
+  tags = {
     Name = "${var.name}-data"
-  })
+  }
 
   lifecycle {
     prevent_destroy = true
@@ -281,52 +280,4 @@ resource "aws_volume_attachment" "data" {
 resource "aws_eip_association" "this" {
   allocation_id = aws_eip.this.id
   instance_id   = aws_instance.this.id
-}
-
-data "aws_iam_policy_document" "dlm_assume" {
-  statement {
-    actions = ["sts:AssumeRole"]
-    principals {
-      type        = "Service"
-      identifiers = ["dlm.amazonaws.com"]
-    }
-  }
-}
-
-resource "aws_iam_role" "dlm" {
-  name               = "${var.name}-clickhouse-dlm"
-  assume_role_policy = data.aws_iam_policy_document.dlm_assume.json
-}
-
-resource "aws_iam_role_policy_attachment" "dlm" {
-  role       = aws_iam_role.dlm.name
-  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AWSDataLifecycleManagerServiceRole"
-}
-
-# Crash-consistent snapshots are safe for ClickHouse: parts are immutable once
-# written, and a part caught mid-write is detached on restore.
-resource "aws_dlm_lifecycle_policy" "data" {
-  description        = "Daily snapshots of ${var.name} ClickHouse data"
-  execution_role_arn = aws_iam_role.dlm.arn
-  state              = "ENABLED"
-
-  policy_details {
-    resource_types = ["VOLUME"]
-    target_tags    = local.data_volume_tag
-
-    schedule {
-      name      = "daily"
-      copy_tags = true
-
-      create_rule {
-        interval      = 24
-        interval_unit = "HOURS"
-        times         = ["10:00"]
-      }
-
-      retain_rule {
-        count = var.snapshot_retention_days
-      }
-    }
-  }
 }

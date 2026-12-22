@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name for the instance and everything it owns: tags, the security group, IAM role, SSM parameter path and snapshot policy."
+  description = "Name for the instance and everything it owns: tags, the security group, IAM role and SSM parameter path."
   type        = string
 
   validation {
@@ -84,15 +84,4 @@ variable "tls_dns_names" {
   description = "DNS names clients use to connect. They go in the server certificate next to the Elastic IP."
   type        = list(string)
   default     = []
-}
-
-variable "snapshot_retention_days" {
-  description = "Daily snapshots of the data volume to keep."
-  type        = number
-  default     = 7
-
-  validation {
-    condition     = var.snapshot_retention_days >= 1 && var.snapshot_retention_days <= 1000
-    error_message = "snapshot_retention_days must be between 1 and 1000."
-  }
 }
