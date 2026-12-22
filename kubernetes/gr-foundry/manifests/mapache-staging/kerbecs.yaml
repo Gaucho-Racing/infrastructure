@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kerbecs
+  namespace: mapache-staging
+spec:
+  selector:
+    app: kerbecs
+  ports:
+    - name: gateway
+      port: 10310
+      targetPort: gateway
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kerbecs
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kerbecs
+  template:
+    metadata:
+      labels:
+        app: kerbecs
+    spec:
+      containers:
+        - name: kerbecs
+          image: bk1031/kerbecs:3.2.0
+          ports:
+            - name: gateway
+              containerPort: 10310
+          env:
+            - name: ENV
+              value: PROD
+            - name: KERBECS_CONFIG
+              value: /etc/kerbecs/kerbecs.yaml
+            - name: KERBECS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: KERBECS_PASSWORD
+          readinessProbe:
+            tcpSocket:
+              port: gateway
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: gateway
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/kerbecs
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: kerbecs-config

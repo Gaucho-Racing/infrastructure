@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: core
+  namespace: mapache-staging
+spec:
+  selector:
+    app: core
+  ports:
+    - name: http
+      port: 8082
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: core
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: core
+  template:
+    metadata:
+      labels:
+        app: core
+    spec:
+      containers:
+        - name: core
+          image: ghcr.io/gaucho-racing/mapache/core
+          ports:
+            - name: http
+              containerPort: 8082
+          env:
+            - name: ENV
+              value: "PROD"
+            - name: AUTH_ISSUER
+              value: "https://mapache-staging.racing"
+            - name: PORT
+              value: "8082"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: DATABASE_URL
+            - name: AUTH_SERVICE_URL
+              value: "http://auth:8080"
+            - name: INGEST_SERVICE_URL
+              value: "http://ingest:8083"
+          readinessProbe:
+            httpGet:
+              path: /core/ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
