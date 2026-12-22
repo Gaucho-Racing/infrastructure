@@ -1,35 +1,44 @@
 output "instance_id" {
-  description = "EC2 instance ID. Useful for SSM/console access."
+  description = "EC2 instance ID. Open a shell with `aws ssm start-session --target <id>`."
   value       = aws_instance.this.id
 }
 
+output "public_ip" {
+  description = "Elastic IP clients connect to. Stable across instance replacement."
+  value       = aws_eip.this.public_ip
+}
+
 output "private_ip" {
-  description = "Private IP address. In-cluster pods can connect to this on 8123/9000."
+  description = "Private IP inside the VPC."
   value       = aws_instance.this.private_ip
 }
 
-output "public_ip" {
-  description = "EIP-assigned public IP, if associate_public_ip = true; null otherwise. External admin clients dial this."
-  value       = try(aws_eip.this[0].public_ip, null)
-}
-
-output "public_dns" {
-  description = "EC2 public DNS hostname. AWS split-horizon DNS resolves it to the private IP from inside the VPC and the EIP from outside, so pods + admins can both use this single name."
-  value       = try("ec2-${replace(aws_eip.this[0].public_ip, ".", "-")}.us-west-2.compute.amazonaws.com", null)
-}
-
 output "security_group_id" {
-  description = "Security group ID. Add ingress rules for any additional callers."
+  description = "Security group of the instance."
   value       = aws_security_group.this.id
 }
 
+output "https_port" {
+  description = "HTTPS interface port."
+  value       = 8443
+}
+
+output "native_tls_port" {
+  description = "Native protocol port over TLS."
+  value       = 9440
+}
+
 output "admin_user" {
-  description = "Admin username created on first boot. Pair with admin_password."
+  description = "Admin user with access_management."
   value       = var.admin_user
 }
 
-output "admin_password" {
-  description = "Generated admin password (32-char random). Read via `terraform output -raw clickhouse_admin_password` and put into the k8s Secret + clickhouse-client config."
-  value       = random_password.admin.result
-  sensitive   = true
+output "admin_password_parameter" {
+  description = "SSM SecureString holding the admin password. An admin copies it into Vault; it is never an output."
+  value       = aws_ssm_parameter.admin_password.name
+}
+
+output "ca_certificate_pem" {
+  description = "CA that signed the server certificate. Public; clients trust it to verify the server."
+  value       = tls_self_signed_cert.ca.cert_pem
 }
