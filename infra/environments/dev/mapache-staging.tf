@@ -3,7 +3,8 @@
 #
 # A public-only VPC: the instance has an Elastic IP and needs no NAT gateway.
 # gr-foundry has no static egress IP, so ClickHouse is open to the internet
-# on its TLS ports only, gated by TLS and the admin password.
+# on its TLS ports only, gated by TLS and the admin password. Its data volume
+# has no backups yet.
 
 locals {
   mapache_staging_az = "us-west-2a"
