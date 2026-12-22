@@ -49,8 +49,6 @@ spec:
               value: postgres.jiffy.svc.cluster.local
             - name: DATABASE_PORT
               value: "5432"
-            - name: DATABASE_USER
-              value: postgres
             - name: DATABASE_NAME
               value: jiffy
             - name: SENTINEL_URL
