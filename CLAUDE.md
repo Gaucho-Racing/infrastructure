@@ -17,8 +17,13 @@ Kubernetes (`kubernetes/`).
 
 1. Branch, edit, open a PR. Atlantis autoplans any project whose files
    changed (config: `atlantis.yaml` at repo root) and comments the plan.
-2. Prod plans wait for PR approval before running; dev plans run
-   immediately on push.
+2. Plans for every project run immediately on push. Applies (and imports)
+   in every project need an approved, mergeable PR. These requirements live
+   in the Atlantis server config (`ATLANTIS_REPO_CONFIG_JSON`), not
+   `atlantis.yaml`, because Atlantis reads `atlantis.yaml` from the PR
+   branch: never add `allowed_overrides` back, or a PR could remove its own
+   requirements. Branch protection dismisses stale approvals, so pushing
+   after an approval needs a fresh one before applying.
 3. After approval, comment `atlantis apply` on the PR. Applies happen
    pre-merge; merge after a successful apply.
 4. Stale lock from an abandoned PR: comment `atlantis unlock` on that PR.
