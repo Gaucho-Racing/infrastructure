@@ -27,6 +27,10 @@ configMapGenerator:
     namespace: mapache-staging
     files:
       - kerbecs.yaml=kerbecs-gateway.yaml
+  - name: clickhouse-ca
+    namespace: mapache-staging
+    files:
+      - ca.pem=clickhouse-ca.pem
 
 images:
   - name: postgres
