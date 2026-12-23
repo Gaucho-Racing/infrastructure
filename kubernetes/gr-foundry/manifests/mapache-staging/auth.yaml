@@ -49,6 +49,11 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: DATABASE_URL
+            - name: NOTIFY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: NOTIFY_TOKEN
           readinessProbe:
             httpGet:
               path: /auth/ping
