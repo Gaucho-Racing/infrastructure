@@ -39,6 +39,8 @@ spec:
               value: "https://mapache-staging.racing"
             - name: PORT
               value: "8080"
+            - name: NOTIFY_EMAIL_SENDER_ID
+              value: "esnd_01mag6s0v7nv4zyph2yb6gj88z"
             - name: AUTH_SIGNING_KEY
               valueFrom:
                 secretKeyRef:
