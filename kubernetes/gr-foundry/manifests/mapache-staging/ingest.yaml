@@ -44,6 +44,11 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: CLICKHOUSE_URL
+            - name: CLICKHOUSE_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: clickhouse-ca
+                  key: ca.pem
             - name: VALKEY_URL
               value: "redis://valkey:6379/0"
             - name: AUTH_SERVICE_URL
