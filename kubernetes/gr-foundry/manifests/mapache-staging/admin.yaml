@@ -58,6 +58,20 @@ spec:
               value: "redis://valkey:6379/0"
             - name: AUTH_SERVICE_URL
               value: "http://auth:8080"
+            - name: ADMIN_URL
+              value: "https://admin.mapache-staging.racing"
+            - name: ADMIN_GOOGLE_CLIENT_ID
+              value: "435068736172-14fl8nkf4c58cepfmse2vfi4d6v6lufj.apps.googleusercontent.com"
+            - name: ADMIN_GOOGLE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: ADMIN_GOOGLE_CLIENT_SECRET
+            - name: ADMIN_BOOTSTRAP_EMAILS
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: ADMIN_BOOTSTRAP_EMAILS
           readinessProbe:
             httpGet:
               path: /ping
