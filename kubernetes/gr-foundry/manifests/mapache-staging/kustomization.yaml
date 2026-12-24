@@ -44,12 +44,12 @@ images:
   - name: bk1031/kerbecs
     newTag: 3.2.0
   - name: ghcr.io/gaucho-racing/mapache/auth
-    newTag: sha-8a66ee6
+    newTag: sha-7cd3e34
   - name: ghcr.io/gaucho-racing/mapache/core
-    newTag: sha-8a66ee6
+    newTag: sha-7cd3e34
   - name: ghcr.io/gaucho-racing/mapache/ingest
-    newTag: sha-8a66ee6
+    newTag: sha-7cd3e34
   - name: ghcr.io/gaucho-racing/mapache/admin
-    newTag: sha-8a66ee6
+    newTag: sha-7cd3e34
   - name: ghcr.io/gaucho-racing/mapache/web
-    newTag: sha-8a66ee6
+    newTag: sha-7cd3e34
