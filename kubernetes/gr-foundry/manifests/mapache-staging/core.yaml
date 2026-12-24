@@ -55,6 +55,13 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: NOTIFY_TOKEN
+            - name: DEPOT_BUCKET
+              value: "mapache-staging"
+            - name: DEPOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: DEPOT_TOKEN
           readinessProbe:
             httpGet:
               path: /core/ping
