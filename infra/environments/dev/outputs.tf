@@ -68,3 +68,28 @@ output "mapache_video_staging_secret_access_key_parameter" {
   description = "SSM parameter holding the staging media service's secret access key. An admin copies it into Vault."
   value       = module.mapache_video_staging.secret_access_key_parameter
 }
+
+output "mapache_staging_livekit_ip" {
+  description = "Elastic IP of the Mapache staging LiveKit server."
+  value       = module.mapache_staging_livekit.public_ip
+}
+
+output "mapache_staging_livekit_instance_id" {
+  description = "Instance ID of the Mapache staging LiveKit server, for Session Manager."
+  value       = module.mapache_staging_livekit.instance_id
+}
+
+output "mapache_staging_livekit_url" {
+  description = "URL the Mapache staging services and clients connect to LiveKit with."
+  value       = module.mapache_staging_livekit.url
+}
+
+output "mapache_staging_livekit_api_key" {
+  description = "LiveKit API key name for Mapache staging. An admin copies it into Vault with the secret."
+  value       = module.mapache_staging_livekit.api_key
+}
+
+output "mapache_staging_livekit_api_secret_parameter" {
+  description = "SSM parameter holding the Mapache staging LiveKit API secret. An admin copies it into Vault."
+  value       = module.mapache_staging_livekit.api_secret_parameter
+}
