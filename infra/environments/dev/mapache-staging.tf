@@ -112,3 +112,26 @@ module "mapache_video_staging" {
   iam_user     = "mapache-video-staging"
   cors_origins = ["https://mapache-staging.racing"]
 }
+
+# Real-time video. Phones publish to LiveKit here and the web app subscribes;
+# media needs UDP and a public address, which gr-foundry cannot give it.
+module "mapache_staging_livekit" {
+  source = "../../modules/livekit-ec2"
+
+  name      = "mapache-staging-livekit"
+  domain    = "live.mapache-staging.racing"
+  vpc_id    = aws_vpc.mapache_staging.id
+  subnet_id = aws_subnet.mapache_staging_public.id
+
+  depends_on = [aws_route_table_association.mapache_staging_public]
+}
+
+resource "cloudflare_dns_record" "mapache_staging_live" {
+  zone_id = data.cloudflare_zone.mapache_staging.zone_id
+  name    = "live.mapache-staging.racing"
+  type    = "A"
+  content = module.mapache_staging_livekit.public_ip
+  ttl     = 300
+  proxied = false
+  comment = "LiveKit for Mapache staging video (terraform: infra/environments/dev)"
+}
