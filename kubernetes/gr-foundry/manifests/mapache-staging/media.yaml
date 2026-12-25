@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: media
+  namespace: mapache-staging
+spec:
+  selector:
+    app: media
+  ports:
+    - name: http
+      port: 8084
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: media
+  template:
+    metadata:
+      labels:
+        app: media
+    spec:
+      containers:
+        - name: media
+          image: ghcr.io/gaucho-racing/mapache/media
+          ports:
+            - name: http
+              containerPort: 8084
+          env:
+            - name: ENV
+              value: "PROD"
+            - name: AUTH_ISSUER
+              value: "https://mapache-staging.racing"
+            - name: PORT
+              value: "8084"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: DATABASE_URL
+            - name: AUTH_SERVICE_URL
+              value: "http://auth:8080"
+            - name: CORE_SERVICE_URL
+              value: "http://core:8082"
+            - name: MEDIA_S3_BUCKET
+              value: "mapache-video-staging"
+            - name: MEDIA_S3_REGION
+              value: "us-west-2"
+            - name: MEDIA_S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: MEDIA_S3_ACCESS_KEY_ID
+            - name: MEDIA_S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: MEDIA_S3_SECRET_ACCESS_KEY
+          readinessProbe:
+            httpGet:
+              path: /media/ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
