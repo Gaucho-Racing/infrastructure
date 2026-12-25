@@ -62,6 +62,18 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: MEDIA_S3_SECRET_ACCESS_KEY
+            - name: LIVEKIT_URL
+              value: "wss://live.mapache-staging.racing"
+            - name: LIVEKIT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: LIVEKIT_API_KEY
+            - name: LIVEKIT_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: LIVEKIT_API_SECRET
           readinessProbe:
             httpGet:
               path: /media/ping
