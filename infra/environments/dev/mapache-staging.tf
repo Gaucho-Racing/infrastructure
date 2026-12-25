@@ -104,3 +104,11 @@ resource "cloudflare_dns_record" "mapache_staging_mqtt" {
   proxied = false
   comment = "frp relay for Mapache staging MQTT (terraform: infra/environments/dev)"
 }
+
+module "mapache_video_staging" {
+  source = "../../modules/media-bucket"
+
+  bucket       = "mapache-video-staging"
+  iam_user     = "mapache-video-staging"
+  cors_origins = ["https://mapache-staging.racing"]
+}

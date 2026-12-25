@@ -53,3 +53,18 @@ output "mapache_staging_mqtt_relay_frp_token_parameter" {
   description = "SSM parameter holding the relay's frp token. An admin copies it into Vault as mapache-staging.frp_token."
   value       = module.mapache_staging_mqtt_relay.frp_token_parameter
 }
+
+output "mapache_video_staging_bucket" {
+  description = "S3 bucket holding Mapache staging video."
+  value       = module.mapache_video_staging.bucket
+}
+
+output "mapache_video_staging_access_key_id" {
+  description = "Access key ID the Mapache staging media service signs with."
+  value       = module.mapache_video_staging.access_key_id
+}
+
+output "mapache_video_staging_secret_access_key_parameter" {
+  description = "SSM parameter holding the staging media service's secret access key. An admin copies it into Vault."
+  value       = module.mapache_video_staging.secret_access_key_parameter
+}
