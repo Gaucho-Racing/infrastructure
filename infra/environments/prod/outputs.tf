@@ -48,3 +48,18 @@ output "minecraft_relay_frp_token" {
   value       = module.minecraft_relay.frp_token
   sensitive   = true
 }
+
+output "mapache_video_production_bucket" {
+  description = "S3 bucket holding Mapache production video."
+  value       = module.mapache_video_production.bucket
+}
+
+output "mapache_video_production_access_key_id" {
+  description = "Access key ID the Mapache production media service signs with."
+  value       = module.mapache_video_production.access_key_id
+}
+
+output "mapache_video_production_secret_access_key_parameter" {
+  description = "SSM parameter holding the production media service's secret access key. An admin copies it into Vault."
+  value       = module.mapache_video_production.secret_access_key_parameter
+}

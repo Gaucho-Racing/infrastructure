@@ -56,3 +56,11 @@ resource "aws_iam_user_policy" "mapache_prod_s3" {
     ]
   })
 }
+
+module "mapache_video_production" {
+  source = "../../modules/media-bucket"
+
+  bucket       = "mapache-video-production"
+  iam_user     = "mapache-video-production"
+  cors_origins = ["https://mapache.racing"]
+}
