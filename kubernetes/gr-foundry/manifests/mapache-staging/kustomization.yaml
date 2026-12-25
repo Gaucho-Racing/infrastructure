@@ -12,6 +12,7 @@ resources:
   - auth.yaml
   - core.yaml
   - ingest.yaml
+  - media.yaml
   - admin.yaml
   - web.yaml
   - kerbecs.yaml
@@ -49,6 +50,8 @@ images:
     newTag: sha-52692e3
   - name: ghcr.io/gaucho-racing/mapache/ingest
     newTag: sha-52692e3
+  - name: ghcr.io/gaucho-racing/mapache/media
+    newTag: sha-a05a2a4
   - name: ghcr.io/gaucho-racing/mapache/admin
     newTag: sha-52692e3
   - name: ghcr.io/gaucho-racing/mapache/web
