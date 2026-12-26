@@ -10,6 +10,8 @@
         "ghcr.io/gaucho-racing/mapache/core",
         "ghcr.io/gaucho-racing/mapache/ingest",
         "ghcr.io/gaucho-racing/mapache/media",
+        "ghcr.io/gaucho-racing/mapache/signals",
+        "ghcr.io/gaucho-racing/mapache/sessions",
         "ghcr.io/gaucho-racing/mapache/admin",
         "ghcr.io/gaucho-racing/mapache/web"
       ]
