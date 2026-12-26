@@ -62,6 +62,13 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: INGEST_MQTT_PASSWORD
+            - name: INGEST_KAFKA_BROKERS
+              value: "kafka:9094"
+            - name: INGEST_KAFKA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: INGEST_KAFKA_PASSWORD
           readinessProbe:
             httpGet:
               path: /ingest/ping

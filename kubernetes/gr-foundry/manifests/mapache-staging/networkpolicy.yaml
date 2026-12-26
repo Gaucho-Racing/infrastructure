@@ -10,7 +10,7 @@ spec:
     matchExpressions:
       - key: app
         operator: In
-        values: [auth, core, ingest, media, admin, web, valkey]
+        values: [auth, core, ingest, media, signals, sessions, admin, web, valkey]
   policyTypes:
     - Ingress
   ingress:

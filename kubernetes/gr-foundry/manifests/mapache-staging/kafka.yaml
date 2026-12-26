@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: mapache-staging
+spec:
+  selector:
+    app: kafka
+  ports:
+    - name: external
+      port: 9092
+      targetPort: external
+    - name: internal
+      port: 9094
+      targetPort: internal
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kafka
+  namespace: mapache-staging
+spec:
+  serviceName: kafka
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      labels:
+        app: kafka
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: kafka
+          image: apache/kafka
+          ports:
+            - name: external
+              containerPort: 9092
+            - name: internal
+              containerPort: 9094
+          env:
+            - name: CLUSTER_ID
+              value: V01JELEfT_K5MMVlilNcwQ
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xms512m -Xmx512m"
+            - name: KAFKA_OPTS
+              value: "-Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=http://auth:8080/auth/jwks.json"
+            # Not prefixed with KAFKA_, which the image would append to
+            # server.properties.
+            - name: INGEST_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: INGEST_KAFKA_PASSWORD
+            - name: SESSIONS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: SESSIONS_KAFKA_PASSWORD
+            - name: SIGNALS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: SIGNALS_KAFKA_PASSWORD
+            - name: KAFKA_LISTENER_NAME_INTERNAL_PLAIN_SASL_JAAS_CONFIG
+              value: >-
+                org.apache.kafka.common.security.plain.PlainLoginModule required
+                username="ingest" password="$(INGEST_PASSWORD)" user_ingest="$(INGEST_PASSWORD)"
+                user_sessions="$(SESSIONS_PASSWORD)" user_signals="$(SIGNALS_PASSWORD)";
+          startupProbe:
+            tcpSocket:
+              port: internal
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: internal
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: internal
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 768Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /mnt/shared/config/server.properties
+              subPath: server.properties
+              readOnly: true
+            # log.dirs is a subdirectory, so the volume's lost+found never
+            # looks like a partition.
+            - name: data
+              mountPath: /var/lib/kafka
+      volumes:
+        - name: config
+          configMap:
+            name: kafka-config
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kafka
+  namespace: mapache-staging
+spec:
+  podSelector:
+    matchLabels:
+      app: kafka
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 9092
+        - protocol: TCP
+          port: 9094
