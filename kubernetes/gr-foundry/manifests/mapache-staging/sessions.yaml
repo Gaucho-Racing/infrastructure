@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sessions
+  namespace: mapache-staging
+spec:
+  selector:
+    app: sessions
+  ports:
+    - name: http
+      port: 8085
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sessions
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sessions
+  template:
+    metadata:
+      labels:
+        app: sessions
+    spec:
+      containers:
+        - name: sessions
+          image: ghcr.io/gaucho-racing/mapache/sessions
+          ports:
+            - name: http
+              containerPort: 8085
+          env:
+            - name: ENV
+              value: "PROD"
+            - name: AUTH_ISSUER
+              value: "https://mapache-staging.racing"
+            - name: PORT
+              value: "8085"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: DATABASE_URL
+            - name: AUTH_SERVICE_URL
+              value: "http://auth:8080"
+            - name: CORE_SERVICE_URL
+              value: "http://core:8082"
+            - name: SIGNALS_SERVICE_URL
+              value: "http://signals:8086"
+            - name: SESSIONS_KAFKA_BROKERS
+              value: "kafka:9094"
+            - name: SESSIONS_KAFKA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: SESSIONS_KAFKA_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /sessions/ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
