@@ -110,7 +110,7 @@ module "mapache_video_staging" {
 
   bucket       = "mapache-video-staging"
   iam_user     = "mapache-video-staging"
-  cors_origins = ["https://mapache-staging.racing"]
+  cors_origins = ["https://mapache-staging.racing", "http://localhost:10310", "http://localhost:5173"]
 }
 
 # Real-time video. Phones publish to LiveKit here and the web app subscribes;
