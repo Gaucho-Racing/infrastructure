@@ -54,18 +54,18 @@ images:
   - name: bk1031/kerbecs
     newTag: 3.2.0
   - name: ghcr.io/gaucho-racing/mapache/auth
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/core
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/ingest
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/media
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/signals
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/sessions
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/admin
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
   - name: ghcr.io/gaucho-racing/mapache/web
-    newTag: sha-fe30af0
+    newTag: sha-4589a3e
