@@ -65,11 +65,17 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: SIGNALS_KAFKA_PASSWORD
+            - name: TRANSCODER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: TRANSCODER_KAFKA_PASSWORD
             - name: KAFKA_LISTENER_NAME_INTERNAL_PLAIN_SASL_JAAS_CONFIG
               value: >-
                 org.apache.kafka.common.security.plain.PlainLoginModule required
                 username="ingest" password="$(INGEST_PASSWORD)" user_ingest="$(INGEST_PASSWORD)"
-                user_sessions="$(SESSIONS_PASSWORD)" user_signals="$(SIGNALS_PASSWORD)";
+                user_sessions="$(SESSIONS_PASSWORD)" user_signals="$(SIGNALS_PASSWORD)"
+                user_transcoder="$(TRANSCODER_PASSWORD)";
           startupProbe:
             tcpSocket:
               port: internal
