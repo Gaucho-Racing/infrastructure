@@ -16,6 +16,7 @@ resources:
   - media.yaml
   - signals.yaml
   - sessions.yaml
+  - transcoder.yaml
   - admin.yaml
   - web.yaml
   - kerbecs.yaml
@@ -65,6 +66,8 @@ images:
     newTag: sha-ce2350a
   - name: ghcr.io/gaucho-racing/mapache/sessions
     newTag: sha-ce2350a
+  - name: ghcr.io/gaucho-racing/mapache/transcoder
+    newTag: sha-937aa73
   - name: ghcr.io/gaucho-racing/mapache/admin
     newTag: sha-ce2350a
   - name: ghcr.io/gaucho-racing/mapache/web
