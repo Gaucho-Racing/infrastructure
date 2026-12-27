@@ -71,7 +71,7 @@ spec:
             - name: TRANSCODER_VAAPI_DEVICE
               value: /dev/dri/renderD128
             - name: TRANSCODER_CONCURRENCY
-              value: "1"
+              value: "2"
             - name: TRANSCODER_THREADS
               value: "4"
             - name: TRANSCODER_WORK_DIR
