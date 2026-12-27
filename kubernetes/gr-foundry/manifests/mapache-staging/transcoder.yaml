@@ -13,7 +13,8 @@ spec:
       labels:
         app: transcoder
     spec:
-      # One per node, so each encodes on its own node's GPU.
+      # One per node, so each encodes on its own node's GPU. Only pods of the
+      # same revision count, or a rollout spreads around the old ones.
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -21,6 +22,8 @@ spec:
           labelSelector:
             matchLabels:
               app: transcoder
+          matchLabelKeys:
+            - pod-template-hash
       # The render node belongs to the host's render group (993 on every
       # foundry node), and the transcoder runs as a non-root user.
       securityContext:
