@@ -1,0 +1,21 @@
+# Advertises each node's integrated GPU (UHD 630 on every foundry node) as
+# gpu.intel.com/i915. Installed on all nodes rather than through NFD, since
+# they all have one.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: intel-gpu-plugin
+
+resources:
+  - https://github.com/intel/intel-device-plugins-for-kubernetes/deployments/gpu_plugin?ref=v0.37.3
+
+# Lets several pods share one node's GPU; each still only gets a slice of
+# its media engine's time.
+patches:
+  - target:
+      kind: DaemonSet
+      name: intel-gpu-plugin
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "-shared-dev-num=4"

@@ -4,7 +4,7 @@ metadata:
   name: transcoder
   namespace: mapache-staging
 spec:
-  replicas: 1
+  replicas: 4
   selector:
     matchLabels:
       app: transcoder
@@ -13,6 +13,18 @@ spec:
       labels:
         app: transcoder
     spec:
+      # One per node, so each encodes on its own node's GPU.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: transcoder
+      # The render node belongs to the host's render group (993 on every
+      # foundry node), and the transcoder runs as a non-root user.
+      securityContext:
+        supplementalGroups: [993]
       containers:
         - name: transcoder
           image: ghcr.io/gaucho-racing/mapache/transcoder
@@ -50,12 +62,15 @@ spec:
                 secretKeyRef:
                   name: mapache-secrets
                   key: MEDIA_S3_SECRET_ACCESS_KEY
-            # One segment at a time, with ffmpeg's threads matched to the CPU
-            # limit rather than the node's cores.
+            # New videos encode on the GPU. x264 remains for footage the GPU
+            # path cannot take, such as HDR, with ffmpeg's threads matched to
+            # the CPU limit rather than the node's cores.
+            - name: TRANSCODER_VAAPI_DEVICE
+              value: /dev/dri/renderD128
             - name: TRANSCODER_CONCURRENCY
               value: "1"
             - name: TRANSCODER_THREADS
-              value: "8"
+              value: "4"
             - name: TRANSCODER_WORK_DIR
               value: /work
           readinessProbe:
@@ -71,11 +86,13 @@ spec:
             timeoutSeconds: 5
           resources:
             requests:
-              cpu: "2"
+              cpu: 500m
               memory: 1Gi
+              gpu.intel.com/i915: 1
             limits:
-              cpu: "8"
+              cpu: "4"
               memory: 3Gi
+              gpu.intel.com/i915: 1
           volumeMounts:
             - name: work
               mountPath: /work
