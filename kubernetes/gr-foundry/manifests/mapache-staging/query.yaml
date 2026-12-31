@@ -43,6 +43,8 @@ spec:
               value: "http://auth:8080"
             - name: CORE_SERVICE_URL
               value: "http://core:8082"
+            - name: SIGNALS_SERVICE_URL
+              value: "http://signals:8086"
             - name: CLICKHOUSE_URL
               valueFrom:
                 secretKeyRef:
