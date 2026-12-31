@@ -15,6 +15,7 @@ resources:
   - ingest.yaml
   - media.yaml
   - signals.yaml
+  - query.yaml
   - sessions.yaml
   - transcoder.yaml
   - admin.yaml
@@ -63,6 +64,8 @@ images:
   - name: ghcr.io/gaucho-racing/mapache/media
     newTag: sha-e96a907
   - name: ghcr.io/gaucho-racing/mapache/signals
+    newTag: sha-e96a907
+  - name: ghcr.io/gaucho-racing/mapache/query
     newTag: sha-e96a907
   - name: ghcr.io/gaucho-racing/mapache/sessions
     newTag: sha-e96a907

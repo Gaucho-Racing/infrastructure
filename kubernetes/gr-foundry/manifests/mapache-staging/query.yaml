@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: query
+  namespace: mapache-staging
+spec:
+  selector:
+    app: query
+  ports:
+    - name: http
+      port: 8087
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: query
+  namespace: mapache-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: query
+  template:
+    metadata:
+      labels:
+        app: query
+    spec:
+      containers:
+        - name: query
+          image: ghcr.io/gaucho-racing/mapache/query
+          ports:
+            - name: http
+              containerPort: 8087
+          env:
+            - name: ENV
+              value: "PROD"
+            - name: AUTH_ISSUER
+              value: "https://mapache-staging.racing"
+            - name: PORT
+              value: "8087"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth:8080"
+            - name: CORE_SERVICE_URL
+              value: "http://core:8082"
+            - name: CLICKHOUSE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mapache-secrets
+                  key: CLICKHOUSE_URL
+            - name: CLICKHOUSE_CA
+              valueFrom:
+                configMapKeyRef:
+                  name: clickhouse-ca
+                  key: ca.pem
+            - name: VALKEY_URL
+              value: "redis://valkey:6379/0"
+          readinessProbe:
+            httpGet:
+              path: /query/ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
