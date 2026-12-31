@@ -50,6 +50,8 @@ spec:
               value: "http://core:8082"
             - name: SIGNALS_SERVICE_URL
               value: "http://signals:8086"
+            - name: QUERY_SERVICE_URL
+              value: "http://query:8087"
             - name: SESSIONS_KAFKA_BROKERS
               value: "kafka:9094"
             - name: SESSIONS_KAFKA_PASSWORD
